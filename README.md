@@ -143,7 +143,7 @@ The script reads `data/Test1000/visible/`, pairs the infrared and depth images, 
 runs/detect/test/rgbdt-test1000/
 ```
 
-Testing uses the dataset configuration's `test` path, falling back to `val` when `test` is empty. Configure the device and output name in `multimodal_config.py`. Repeated predictions use automatically numbered output directories, and label archives are created in the actual prediction directory. Predictions are streamed to avoid retaining all seven-channel test images in memory. The unlabeled test set is supported, and visualization images are not saved.
+Testing uses the dataset configuration's `test` path, falling back to `val` when `test` is empty. Configure the device and output directory name in `multimodal_config.py`. Repeated predictions use automatically numbered output directories. Each run saves its label archive as `results.zip` in its own output directory. Predictions are streamed to avoid retaining all seven-channel test images in memory. The unlabeled test set is supported, and visualization images are not saved.
 
 ## Data Checks
 

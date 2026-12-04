@@ -34,7 +34,7 @@ def main():
     labels_dir = output_dir / "labels"
     if labels_dir.is_dir():
         archive = shutil.make_archive(
-            base_name=str(output_dir / f"{output_dir.name}_labels"),
+            base_name=str(output_dir / "results"),
             format="zip",
             root_dir=str(labels_dir),
         )
