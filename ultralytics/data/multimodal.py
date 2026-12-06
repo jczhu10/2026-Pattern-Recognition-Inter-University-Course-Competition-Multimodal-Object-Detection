@@ -6,6 +6,13 @@ import cv2
 import numpy as np
 
 
+# The official training depth maps encode valid uint16 values below 20,000.
+UINT16_DEPTH_MAX = 20_000
+_UINT16_DEPTH_TO_UINT8 = np.rint(
+    np.minimum(np.arange(1 << 16, dtype=np.float32), UINT16_DEPTH_MAX) * (255.0 / UINT16_DEPTH_MAX)
+).astype(np.uint8)
+
+
 def read_three_modal_image(filename):
     """Load aligned RGB, infrared, and depth data as a seven-channel uint8 image."""
     visible = Path(filename)
@@ -34,9 +41,8 @@ def read_three_modal_image(filename):
                 raise ValueError(f"Unsupported depth image shape {image.shape}: {path}")
             if image.dtype != np.uint8:
                 if image.dtype == np.uint16:
-                    # Convert in place to avoid a full-resolution float32 temporary array.
-                    np.right_shift(image, 8, out=image)
-                    image = image.astype(np.uint8)
+                    # Use a fixed range so equal depths map to equal values across frames.
+                    image = _UINT16_DEPTH_TO_UINT8[image]
                 elif np.issubdtype(image.dtype, np.integer):
                     max_value = np.iinfo(image.dtype).max
                     image //= max(1, max_value // 255)

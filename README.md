@@ -85,7 +85,7 @@ data/
 
 Images from all three modalities must have identical filenames, including extensions. Labels must share the same filename stem and use the `.txt` extension. Training and testing index files in `visible`; the loader replaces `visible` with `infrared` and `depth` to locate matching images.
 
-Depth images are loaded as one channel and converted to `uint8` when required. Visible, infrared, and depth contribute 3, 3, and 1 channels respectively, producing a seven-channel input.
+Depth images are loaded as one channel. The reader clips 16-bit depth to the fixed training range `0–20000` and scales it to `uint8` for training, validation, and inference. Existing 8-bit depth maps use the same grayscale conversion as before. Use the checkpoint produced with this preprocessing. Visible, infrared, and depth contribute 3, 3, and 1 channels respectively, producing a seven-channel input.
 
 ## Dataset Configuration
 
@@ -114,13 +114,13 @@ Before training, the script reads only the labeled `train` source and creates a 
 The current settings use 50 epochs, an image size of 1024, a batch size of 16, and one data-loading worker. Plot generation is disabled, so training batch previews, label plots, PR/F1 curves, and confusion matrices are not written. Results are saved to:
 
 ```text
-runs/rgbdt/rgbdt-50epoch/
+runs/rgbdt/rgbdt-depthnorm-50epoch/
 ```
 
 The best weights are saved to:
 
 ```text
-runs/rgbdt/rgbdt-50epoch/weights/best.pt
+runs/rgbdt/rgbdt-depthnorm-50epoch/weights/best.pt
 ```
 
 The model configuration is `ultralytics/cfg/models/multimodal/rgbdt-fusion-yolo11.yaml`. Its first layer, `ThreeModalFusion`, extracts features from each modality and combines them using channel and spatial attention.
@@ -140,7 +140,7 @@ python test_yolo.py
 The script reads `data/Test1000/visible/`, pairs the infrared and depth images, saves predictions in YOLO format with confidence scores, and archives the prediction label directory under:
 
 ```text
-runs/detect/test/rgbdt-test1000/
+runs/detect/test/rgbdt-depthnorm-test1000/
 ```
 
 Testing uses the dataset configuration's `test` path, falling back to `val` when `test` is empty. Configure the device and output directory name in `multimodal_config.py`. Repeated predictions use automatically numbered output directories. Each run saves its label archive as `results.zip` in its own output directory. Predictions are streamed to avoid retaining all seven-channel test images in memory. The unlabeled test set is supported, and visualization images are not saved.

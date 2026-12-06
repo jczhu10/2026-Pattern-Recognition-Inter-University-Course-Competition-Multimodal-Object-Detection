@@ -27,6 +27,7 @@ def main():
         save_conf=True,
         save_crop=False,
         conf=0.25,
+        max_det=100,
     ):
         pass
 
